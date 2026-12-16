@@ -53,6 +53,23 @@ then
   test "$(echo "$OUTPUT" | jq -r '.retain_checkpoints')" = "null"
 fi
 
+# sha256sums was added to file repositories in pulp_file 3.124.0 (pulp/pulpcore#8097)
+if pulp debug has-plugin --name "file" --specifier ">=3.124.0"
+then
+  expect_succ pulp file repository show --repository "cli_test_file_repo"
+  test "$(echo "$OUTPUT" | jq -r '.sha256sums')" = "disabled"
+  expect_succ pulp file repository update --repository "cli_test_file_repo" --sha256sums "root"
+  expect_succ pulp file repository show --repository "cli_test_file_repo"
+  test "$(echo "$OUTPUT" | jq -r '.sha256sums')" = "root"
+  expect_succ pulp file repository update --repository "cli_test_file_repo" --sha256sums "directory"
+  expect_succ pulp file repository show --repository "cli_test_file_repo"
+  test "$(echo "$OUTPUT" | jq -r '.sha256sums')" = "directory"
+  expect_succ pulp file repository update --repository "cli_test_file_repo" --sha256sums "disabled"
+  expect_succ pulp file repository show --repository "cli_test_file_repo"
+  test "$(echo "$OUTPUT" | jq -r '.sha256sums')" = "disabled"
+  expect_fail pulp file repository update --repository "cli_test_file_repo" --sha256sums "everywhere"
+fi
+
 expect_succ pulp file repository update --repository "cli_test_file_repo" --manifest "manifest.csv"
 
 expect_succ pulp file repository update --repository "cli_test_file_repo" --manifest ""

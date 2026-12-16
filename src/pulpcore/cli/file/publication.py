@@ -53,6 +53,16 @@ create_options = [
         help=_("Filename to use for manifest file containing metadata for all the files."),
     ),
     pulp_option(
+        "--sha256sums",
+        type=click.Choice(["disabled", "root", "directory"], case_sensitive=False),
+        help=_(
+            "Whether to generate SHA256SUMS files: 'root' writes one at the root of the"
+            " repository, 'directory' writes one in every directory."
+            " Defaults to the repository's setting."
+        ),
+        needs_plugins=[PluginRequirement("file", specifier=">=3.124.0")],
+    ),
+    pulp_option(
         "--checkpoint",
         is_flag=True,
         default=None,

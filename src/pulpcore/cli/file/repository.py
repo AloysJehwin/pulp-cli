@@ -5,6 +5,7 @@ import schema as s
 
 from pulp_glue.common.context import (
     EntityFieldDefinition,
+    PluginRequirement,
     PulpRemoteContext,
     PulpRepositoryContext,
 )
@@ -102,6 +103,15 @@ update_options = [
     remote_option,
     click.option("--manifest"),
     pulp_option("--autopublish/--no-autopublish", default=None),
+    pulp_option(
+        "--sha256sums",
+        type=click.Choice(["disabled", "root", "directory"], case_sensitive=False),
+        help=_(
+            "Whether to generate SHA256SUMS files when publishing: 'root' writes one at the root"
+            " of the repository, 'directory' writes one in every directory."
+        ),
+        needs_plugins=[PluginRequirement("file", specifier=">=3.124.0")],
+    ),
     retained_versions_option,
     retain_checkpoints_option,
     pulp_labels_option,
